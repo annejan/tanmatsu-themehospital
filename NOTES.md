@@ -28,9 +28,15 @@
 ## Builds
 | # | Commit | What changed | Result |
 |---|---|---|---|
-| 1 | (first) | why-th on badge-bsp 2.0.3, SD log, crash record | app 0x1bdc60 bytes; not on the badge yet |
+| 1 | 8584292 | why-th on badge-bsp 2.0.3, SD log, crash record | Plays (human: sound effects work, looks good, feels OK). First frame 16 s after start; menu 27-28 fps; first level 16-22 fps (why-th on the WHY2025: ~15.5). Free PSRAM fell to 2017 KB in the level after 2 min: memory is the risk. Exit with Fn+Esc clean. |
+
+## AppFS
+- 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
 
 ## Lessons for the skill
 - A sibling port of the same game for another ESP32-P4 badge (why-th for the WHY2025) built for the
   Tanmatsu on its first try: one BSP call (`bsp_display_get_rotation`) was the only difference from badge-bsp
   2.0.3. Source: main/platform.c. Badge: no. Belongs: port-game other-ports.md.
+- CorsixTH's first level runs faster on the Tanmatsu (16-22 fps) than on the WHY2025 (~15.5 fps) with the
+  same code; the Tanmatsu's PSRAM runs at 200 MHz against 150. Source: /sd/th/log.txt of build 1. Badge: yes.
+  Belongs: port-game storage-memory.md.
