@@ -30,6 +30,8 @@
   host (host/, pixel compare of the level's first frame): lazy language chunks (Lua heap after level load
   14.3 -> 9.2 MB on the host), sound cache 2 -> 1 MB, slim original map tiles (~0.9 MB), weak cache of full
   screen pictures (6.2 -> 5.6 MB images). These are for a PR to sebastius/CorsixTH.
+- Music PR to sebastius: https://github.com/sebastius/why2025-tanmatsu/pull/1 (branch why-th-music on
+  annejan/why2025-tanmatsu; ./build.sh tanmatsu builds, why2025 needs his patched IDF).
 - PR to sebastius: https://github.com/sebastius/CorsixTH/pull/1 (branch tanmatsu-memory on annejan/CorsixTH,
   the submodule's URL now). When merged, point the submodule back at sebastius/CorsixTH why2025.
 - The fork's Lua files live on the card: after a change to Lua/, copy it to /sd/th/CorsixTH/Lua/.
