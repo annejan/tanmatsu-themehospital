@@ -17,6 +17,8 @@ bool opl_midi_has_bank(void);
 void opl_midi_reset(int rate);
 /// Every note off, every controller back to its default.
 void opl_midi_all_off(void);
+/// The most voices sounding at once since the last call.
+int opl_midi_peak_voices(void);
 /// One channel message (status 0x80-0xef).
 void opl_midi_event(uint8_t status, uint8_t a, uint8_t b);
 

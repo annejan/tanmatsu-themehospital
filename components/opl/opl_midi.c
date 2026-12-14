@@ -18,7 +18,7 @@
 
 #include "opl_chip.h"
 
-#define VOICES       18
+#define MAX_VOICES   18
 #define DRUM_CHANNEL 9
 
 typedef struct {
@@ -50,7 +50,8 @@ typedef struct {
 
 static timbre_t  melodic[128], drums[128];
 static channel_t channels[16];
-static voice_t   voices[VOICES];
+static voice_t   voices[MAX_VOICES];
+static int       VOICES = MAX_VOICES;  // the chip's: 18 (OPL3) or 9 (OPL2)
 static uint32_t  clock_stamp;
 static uint8_t   atten[128];  // attenuation for a MIDI level 0..127, in the OPL's 0.75 dB steps
 static float     native_rate = 49716.0f;
@@ -145,6 +146,14 @@ static void write_timbre(int v) {
     opl_chip_write(car + 0xe0, t->reg[10]);
 }
 
+static int voices_peak;  // most voices keyed at once, for opl_midi_peak_voices()
+
+int opl_midi_peak_voices(void) {
+    int p       = voices_peak;
+    voices_peak = 0;
+    return p;
+}
+
 static int pick_voice(void) {
     int best = -1;
     // A voice that is not sounding, released the longest ago.
@@ -188,6 +197,9 @@ static void note_on(int channel, int key, int velocity) {
     vo->stamp     = ++clock_stamp;
     write_level(v);
     write_pitch(v, true);
+    int keyed = 0;
+    for (int i = 0; i < VOICES; i++) keyed += voices[i].on;
+    if (keyed > voices_peak) voices_peak = keyed;
 }
 
 static void note_off(int channel, int key) {
@@ -227,6 +239,7 @@ static void reset_channel(int c) {
 void opl_midi_reset(int rate) {
     (void)rate;
     opl_chip_init(rate);
+    VOICES = opl_chip_voices();
     native_rate = 49716.0f;
     for (int i = 1; i < 128; i++) {
         float db = -20.0f * log10f((float)i / 127.0f);

@@ -8,6 +8,7 @@
 #include <cstring>
 #include <vector>
 
+#include "opl_chip.h"
 #include "opl_midi.h"
 #include "xmi2mid.h"
 
@@ -40,6 +41,11 @@ int main(int argc, char** argv) {
     mid = transcode_xmi_to_midi(xmi.data(), xmi.size(), &mlen);
   }
   if (!mid) { std::fprintf(stderr, "xmi2mid failed\n"); return 1; }
+  if (getenv("MIDI_OUT")) {  // also write the MIDI file (for the badge's benchmark)
+    FILE* mo = std::fopen(getenv("MIDI_OUT"), "wb");
+    std::fwrite(mid, 1, mlen, mo);
+    std::fclose(mo);
+  }
   midi_file_t* mf = midi_file_open(mid, mlen);
   if (!mf) { std::fprintf(stderr, "not a MIDI file\n"); return 1; }
   opl_midi_reset(rate);
@@ -58,6 +64,7 @@ int main(int argc, char** argv) {
   double audio = pcm.size() / 2.0 / rate;
   int peak = 0;
   for (auto s : pcm) peak = std::max(peak, std::abs((int)s));
+  std::printf("peak voices %d of %d; ", opl_midi_peak_voices(), opl_chip_voices());
   std::printf("%s: %.1f s of music in %.3f s (%.1f%% of real time), peak %d\n", argv[2], audio, secs, 100 * secs / audio, peak);
   FILE* f = std::fopen(argv[3], "wb");
   std::fwrite("RIFF", 1, 4, f); put32(f, 36 + pcm.size() * 2); std::fwrite("WAVEfmt ", 1, 8, f);

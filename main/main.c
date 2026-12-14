@@ -21,6 +21,7 @@
 #include "lauxlib.h"
 #include "lua.h"
 #include "nvs_flash.h"
+#include "oplbench.h"
 #include "platform.h"
 #include "thsdl_platform.h"
 #include "tpk_sdlog.h"
@@ -160,6 +161,10 @@ void app_main(void) {
     if (stat(SCRIPTS, &st) != 0) fail("no " SCRIPTS ": put CorsixTH's files in " ROOT "/CorsixTH");
     if (stat(GAME, &st) != 0) fail("no " GAME ": put Theme Hospital's files there");
     make_config();
+    if (oplbench_run(GAME "/SOUND/SAMPLE.AD")) {
+        tpk_sdlog_stop();
+        bsp_device_restart_to_launcher();
+    }
     if (!thsdl_music_load_bank(GAME "/SOUND/SAMPLE.AD")) ESP_LOGW(TAG, "no " GAME "/SOUND/SAMPLE.AD: no music");
     setenv("HOME", ROOT, 1);
     setenv("XDG_CONFIG_HOME", CONFIG, 1);
