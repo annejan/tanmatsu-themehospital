@@ -11,7 +11,7 @@
     "64x64": "icon64.png"
   },
   "author": "Bullfrog - CorsixTH contributors - why-th by Sebastian - Tanmatsu port by Anne Jan Brouwer",
-  "license_type": "MIT",
+  "license_type": "MIT AND BSD-3-Clause AND BSD-2-Clause AND FTL AND Apache-2.0 AND (Unlicense OR CC0-1.0)",
   "application": [
     {
       "targets": [
