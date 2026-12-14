@@ -22,7 +22,10 @@
 #include "lua.h"
 #include "nvs_flash.h"
 #include "oplbench.h"
+#include "pax_fonts.h"
+#include "pax_gfx.h"
 #include "platform.h"
+#include "SDL.h"
 #include "thsdl_platform.h"
 #include "tpk_sdlog.h"
 #ifdef TH_PROFILE
@@ -100,16 +103,35 @@ static void make_config(void) {
     fclose(f);
 }
 
+// A message on the panel until a key, a click or Fn + Esc, then back to the launcher. Only before the game runs.
 static void fail(const char *why) {
     ESP_LOGE(TAG, "%s", why);
     tpk_sdlog_flush();
     int       stride;
-    uint16_t *px = th_soft_frame_begin(640, 480, &stride);  // red: the log tells why
+    uint16_t *px = th_soft_frame_begin(640, 480, &stride);
     if (px) {
-        for (int i = 0; i < stride * 480; i++) px[i] = 0xA000;
+        pax_buf_t fb;
+        pax_buf_init(&fb, px, stride, 480, PAX_BUF_16_565RGB);
+        pax_background(&fb, 0xFF000000);
+        pax_draw_text(&fb, 0xFFE03020, pax_font_sky_mono, 24, 40, 40, "Theme Hospital (CorsixTH)");
+        pax_draw_text(&fb, 0xFFFFFFFF, pax_font_sky_mono, 16, 40, 100, why);
+        pax_draw_text(&fb, 0xFFA0A0A0, pax_font_sky_mono, 16, 40, 420, "Press any key to return to the launcher");
+        pax_buf_destroy(&fb);
         th_soft_frame_end();
     }
-    vTaskDelay(pdMS_TO_TICKS(5000));
+    // A key that was down at the start is released about now: that is not an answer.
+    vTaskDelay(pdMS_TO_TICKS(500));
+    SDL_Event e;
+    while (SDL_PollEvent(&e)) {
+    }
+    for (;;) {
+        if (SDL_PollEvent(&e) &&
+            (e.type == SDL_KEYDOWN || e.type == SDL_MOUSEBUTTONDOWN || e.type == SDL_QUIT)) {
+            break;
+        }
+        vTaskDelay(pdMS_TO_TICKS(20));
+    }
+    tpk_sdlog_stop();
     bsp_device_restart_to_launcher();
 }
 
@@ -144,7 +166,7 @@ void app_main(void) {
     if (esp_pm_lock_create(ESP_PM_CPU_FREQ_MAX, 0, "th", &pm) == ESP_OK) esp_pm_lock_acquire(pm);
 
     struct stat st;
-    if (!mount_sd() || stat("/sd", &st) != 0) fail("no SD card");
+    if (!mount_sd() || stat("/sd", &st) != 0) fail("No SD card found.\n\nPut in the card with the game data.");
     mkdir(ROOT, 0777);
     tpk_sdlog_start(ROOT "/log.txt", ROOT "/log.old.txt");
     {
@@ -158,8 +180,20 @@ void app_main(void) {
         bsp_device_restart_to_launcher();
     }
     tpk_sdlog_flush();
-    if (stat(SCRIPTS, &st) != 0) fail("no " SCRIPTS ": put CorsixTH's files in " ROOT "/CorsixTH");
-    if (stat(GAME, &st) != 0) fail("no " GAME ": put Theme Hospital's files there");
+    if (stat(SCRIPTS, &st) != 0) {
+        fail("CorsixTH's files not found.\n\n"
+             "Copy the CorsixTH folder of CorsixTH (the folder\n"
+             "with CorsixTH.lua, Lua, Bitmap, Campaigns and\n"
+             "Levels) to the folder th on the SD card:\n"
+             ROOT "/CorsixTH/CorsixTH.lua must exist.");
+    }
+    if (stat(GAME "/DATA", &st) != 0) {
+        fail("Game data not found.\n\n"
+             "Copy the folders DATA, DATAM, LEVELS, QDATA,\n"
+             "QDATAM and SOUND of Theme Hospital (GOG or the\n"
+             "original CD) to the folder th/hospital on the\n"
+             "SD card: " GAME "/DATA must exist.");
+    }
     make_config();
     if (oplbench_run(GAME "/SOUND/SAMPLE.AD")) {
         tpk_sdlog_stop();

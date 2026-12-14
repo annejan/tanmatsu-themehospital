@@ -1,6 +1,6 @@
 idf_component_register(
     SRCS main.c platform.c luaprof.c crash.c oplbench.c
-    PRIV_REQUIRES badge-bsp tpk_badge_hid tpk_sdlog esp_system esp_app_format bootloader_support usb corsixth thsdl opl lua fatfs nvs_flash esp_timer esp_pm esp_driver_ppa esp_driver_dma esp_driver_i2s
+    PRIV_REQUIRES badge-bsp pax-gfx tpk_badge_hid tpk_sdlog esp_system esp_app_format bootloader_support usb corsixth thsdl opl lua fatfs nvs_flash esp_timer esp_pm esp_driver_ppa esp_driver_dma esp_driver_i2s
                   esp_lcd esp_mm
     INCLUDE_DIRS ".")
 # The game's Lua state gets an allocator in PSRAM (main.c).
