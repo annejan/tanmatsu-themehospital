@@ -1,0 +1,28 @@
+{
+  "name": "Theme Hospital",
+  "description": "Build and run a hospital with CorsixTH - the open source engine for Theme Hospital (1997). Needs the original game files in /th/hospital and the CorsixTH files in /th/CorsixTH on the SD card (see the repository).",
+  "categories": [
+    "games"
+  ],
+  "version": "0.1.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Bullfrog - CorsixTH contributors - why-th by Sebastian - Tanmatsu port by Anne Jan Brouwer",
+  "license_type": "MIT",
+  "application": [
+    {
+      "targets": [
+        "tanmatsu"
+      ],
+      "revision": 1,
+      "bsp_version": 2,
+      "type": "appfs",
+      "executable": "themehospital.bin"
+    }
+  ],
+  "repository_url": "https://github.com/annejan/tanmatsu-themehospital",
+  "license_file": "LICENSE"
+}

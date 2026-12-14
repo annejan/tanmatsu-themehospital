@@ -1,0 +1,51 @@
+# Theme Hospital for Tanmatsu
+
+Bullfrog's 1997 hospital game on the Tanmatsu badge. It uses
+[CorsixTH](https://github.com/CorsixTH/CorsixTH) 0.70.3 (MIT), the open source engine for Theme Hospital, in
+the fork [sebastius/CorsixTH](https://github.com/sebastius/CorsixTH/tree/why2025) (branch `why2025`). The
+fork adds a software renderer (RGB565, no SDL renderer or OpenGL), reads sounds from the card when they are
+needed, and lets the platform draw the cursor.
+
+This port starts from Sebastian's
+[why-th](https://github.com/sebastius/why2025-tanmatsu/tree/main/apps/why-th) for the WHY2025 badge. It adds
+the Tanmatsu BSP, the SD log and the crash record of the other Tanmatsu ports.
+
+Status: work in progress.
+
+## Game data
+
+You need the original game. The GOG version works: extract the installer with `innoextract`. This
+repository does not contain any part of the game.
+
+| On the SD card | What |
+|---|---|
+| `/th/hospital/` | From the original game: `DATA`, `DATAM`, `LEVELS`, `QDATA`, `QDATAM`, `SOUND/DATA`, `SOUND/MIDI` |
+| `/th/CorsixTH/` | From `components/corsixth/CorsixTH/CorsixTH/`: `CorsixTH.lua`, `Lua`, `Bitmap`, `Campaigns`, `Levels`, `Graphics` |
+| `/th/config/CorsixTH/` | Written by the game: `config.txt` (made on the first start) and `Saves/` |
+| `/th/log.txt` | The log of the last run (`log.old.txt`: the run before it) |
+
+## Controls
+
+| Key | Action |
+|---|---|
+| USB mouse | As on a PC |
+| Arrow keys | Move the pointer (faster while held) |
+| Enter / Backspace | Left / right mouse button |
+| Fn + arrow keys | Scroll the hospital |
+| Fn + Esc | Go back to the launcher |
+
+## Building
+
+```
+git submodule update --init
+make build DEVICE=tanmatsu
+make install DEVICE=tanmatsu    # badgelink AppFS upload
+make run DEVICE=tanmatsu
+```
+
+ESP-IDF v6.0.2. `host/` builds the same code as a PC program for tests without the badge (see the comments
+in `host/CMakeLists.txt`).
+
+## Licence
+
+MIT, as CorsixTH and why-th. See `LICENSE`.

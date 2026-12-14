@@ -1,0 +1,16 @@
+[submodule "components/corsixth/CorsixTH"]
+	path = components/corsixth/CorsixTH
+	url = https://github.com/sebastius/CorsixTH.git
+	branch = why2025
+[submodule "components/lua/lua"]
+	path = components/lua/lua
+	url = https://github.com/lua/lua.git
+[submodule "components/lpeg/lpeg"]
+	path = components/lpeg/lpeg
+	url = https://github.com/roberto-ieru/LPeg.git
+[submodule "components/lfs/luafilesystem"]
+	path = components/lfs/luafilesystem
+	url = https://github.com/lunarmodules/luafilesystem.git
+[submodule "port-kit"]
+	path = port-kit
+	url = https://github.com/annejan/tanmatsu-port-kit.git
