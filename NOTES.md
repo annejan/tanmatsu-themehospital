@@ -59,10 +59,19 @@
 - Build 4 (1fac9b2): missing-data screen checked on the badge unattended (camera): text readable, upright;
   left with badge_recover (it waits for a key). DATA renamed for the test and back.
 
+- Autotest run (53eb5f1, unattended, volume 15): level 1 with music at 23.0 fps steady (build 2 without music:
+  15-22), mixing 46-49% of core 1, free PSRAM 11.6 -> 11.0 MB over 80 s (watch in a long game), clean exit.
+  Mixer peak stuck at 16384: the OPL3's 16-bit output clipped (CANDY, FORTUNE: about 0.02% of samples).
+  Fixed: 6 dB headroom in the chip, 6 dB gain after it; same loudness, no clipping in any of the 8 songs.
+
 ## AppFS
 - 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
 
 ## Lessons for the skill
+- A mixer peak that sits at exactly full scale times the volume setting is a synth clipping inside itself, not the
+  mixer: ymfm clamps its output to 16 bits. Leave headroom in the chip (here 6 dB on every voice's total level)
+  and add the gain back after it. Source: components/opl/opl_midi.c HEADROOM. Badge: yes (peak 16384 in the log).
+  Belongs: audio.md.
 - ymfm's YMF262 at 49716 Hz costs 62-63% of a P4 core (oplbench: 8 s of FORTUNE.XMI, 18 voices, core 1), with its code in flash or in IRAM alike: it is bound by instructions, not by cache misses. Run it on a halved clock and correct the registers on the way in: each frequency number doubled, each attack, decay and release rate +1 (the OPL doubles a rate per step). Host check: A4 stays 440 Hz; the 20 ms loudness envelope correlates 0.973 with the full-rate render. Only the LFOs and noise run slower. Source: components/opl/opl_chip.cpp. Badge: yes (the 62%). Belongs: audio.md.
 - ldgen fragments: a [sections] entry takes no wildcard inside a name, only a trailing +, which matches the name or name.*; a symbol entry with a dot (GCC .isra/.part clones) does not parse. For C++ templates, list the exact section names from objdump -h. Source: components/opl/linker.lf. Badge: no. Belongs: scaffold/toolchain.md.
 - A Miles Sound System game's own AdLib bank (Global Timbre Library, SAMPLE.AD / SAMPLE.OPL) with ymfm
