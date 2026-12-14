@@ -19,7 +19,7 @@ repository does not contain any part of the game.
 
 | On the SD card | What |
 |---|---|
-| `/th/hospital/` | From the original game: `DATA`, `DATAM`, `LEVELS`, `QDATA`, `QDATAM`, `SOUND/DATA`, `SOUND/MIDI` |
+| `/th/hospital/` | From the original game: `DATA`, `DATAM`, `LEVELS`, `QDATA`, `QDATAM`, `SOUND/DATA`, `SOUND/MIDI`, `SOUND/SAMPLE.AD` (the music's instruments) |
 | `/th/CorsixTH/` | From `components/corsixth/CorsixTH/CorsixTH/`: `CorsixTH.lua`, `Lua`, `Bitmap`, `Campaigns`, `Levels`, `Graphics` |
 | `/th/config/CorsixTH/` | Written by the game: `config.txt` (made on the first start) and `Saves/` |
 | `/th/log.txt` | The log of the last run (`log.old.txt`: the run before it) |
