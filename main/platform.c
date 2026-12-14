@@ -50,6 +50,7 @@ static int                      geometry = 1;
 static ppa_client_handle_t      ppa_srm, ppa_fill, ppa_fill_game;  // the last: the game task's own
 static ppa_srm_rotation_angle_t rotation = PPA_SRM_ROTATION_ANGLE_0;
 static TaskHandle_t             present_task;
+static volatile uint32_t        mix_time_us;  // time in thsdl_mix() since the last log line
 // Three game frames: the one the PPA scales (shown), the newest finished one (pending, -1: none) and the one
 // the game draws in. No copies.
 static uint16_t         *pics[3];
@@ -339,9 +340,12 @@ void th_soft_frame_end(void) {
     if (now - fps_t0 >= 10000) {
         int plays, peak;
         thsdl_mixer_stats(&plays, &peak);
-        ESP_LOGI(TAG, "%.1f frames/s, free PSRAM %u KB, internal %u KB, %d sounds, peak %d",
+        uint32_t mix_us = mix_time_us;
+        mix_time_us     = 0;
+        ESP_LOGI(TAG, "%.1f frames/s, free PSRAM %u KB, internal %u KB, %d sounds, peak %d, mixing %u%% of core 1",
                  frames * 1000.0 / (now - fps_t0), (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),
-                 (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024), plays, peak);
+                 (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024), plays, peak,
+                 (unsigned)(mix_us / 10 / (now - fps_t0)));
         frames = 0;
         fps_t0 = now;
     }
@@ -681,7 +685,9 @@ static void audio_main(void *arg) {
             continue;
         }
         xSemaphoreTake(audio_mutex, portMAX_DELAY);
+        int64_t t0 = esp_timer_get_time();
         thsdl_mix(buf, AUDIO_FRAMES);
+        mix_time_us += (uint32_t)(esp_timer_get_time() - t0);
         xSemaphoreGive(audio_mutex);
         size_t written;
         if (i2s_channel_write(i2s, buf, sizeof(buf), &written, pdMS_TO_TICKS(200)) != ESP_OK && !warned) {
@@ -724,7 +730,7 @@ static void audio_init(void) {
     }
     bsp_audio_set_volume(100);  // Fn + -/= set the badge's master volume
     bsp_audio_set_amplifier(true);
-    xTaskCreatePinnedToCore(audio_main, "audio", 6144, NULL, 10, NULL, 1);
+    xTaskCreatePinnedToCore(audio_main, "audio", 8192, NULL, 10, NULL, 1);  // 8 KB: the OPL3 (ymfm)
 }
 
 bool platform_init(void) {
