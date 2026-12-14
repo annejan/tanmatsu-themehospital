@@ -741,7 +741,11 @@ static void audio_init(void) {
         i2s = NULL;
         return;
     }
+#ifdef TH_AUTOTEST
+    bsp_audio_set_volume(15);  // unattended runs: quiet, others sleep near the badge
+#else
     bsp_audio_set_volume(100);  // Fn + -/= set the badge's master volume
+#endif
     bsp_audio_set_amplifier(true);
     xTaskCreatePinnedToCore(audio_main, "audio", 8192, NULL, 10, NULL, 1);  // 8 KB: the OPL3 (ymfm)
 }
