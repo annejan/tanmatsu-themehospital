@@ -22,6 +22,18 @@
 - Tasks: game on core 0 (`th`, 64 KB internal stack); present, input, audio on core 1 (from why-th).
 - L2 cache 256 KB (sdkconfigs/tanmatsu); why-th keeps 2 x 20 KB draw bands in internal RAM.
 
+- Music (2026-12-14, the human: "whatever license, but an MIT synth gives us a bigger arsenal"): ymfm
+  YMF262 (BSD-3-Clause) plus our own MIDI driver and MIDI file player (MIT), components/opl. Instruments:
+  the game's own AIL bank SOUND/SAMPLE.AD (190 timbres; bank 127 = drums, transpose byte = drum key).
+  Rendered in the audio task (core 1, priority 10) at 49716 Hz, box-averaged to 22050.
+- Memory: fork branch `tanmatsu-memory` (local, not pushed) on top of why2025, each change checked on the
+  host (host/, pixel compare of the level's first frame): lazy language chunks (Lua heap after level load
+  14.3 -> 9.2 MB on the host), sound cache 2 -> 1 MB, slim original map tiles (~0.9 MB), weak cache of full
+  screen pictures (6.2 -> 5.6 MB images). These are for a PR to sebastius/CorsixTH.
+- The fork's Lua files live on the card: after a change to Lua/, copy it to /sd/th/CorsixTH/Lua/.
+- Host: `TH_GC=inc:100:400` makes the game draw no frame at all (the collector never pauses): never set the
+  pause to 100 on the badge.
+
 ## Badge protocol
 - Claim with `badge_claim` (sd_folders: `th`), install with `appfs_install`, release after.
 
@@ -29,11 +41,17 @@
 | # | Commit | What changed | Result |
 |---|---|---|---|
 | 1 | 8584292 | why-th on badge-bsp 2.0.3, SD log, crash record | Plays (human: sound effects work, looks good, feels OK). First frame 16 s after start; menu 27-28 fps; first level 16-22 fps (why-th on the WHY2025: ~15.5). Free PSRAM fell to 2017 KB in the level after 2 min: memory is the risk. Exit with Fn+Esc clean. |
+| 2 | addbf56 | Music (OPL3), fork memory changes, adaptive Lua GC pause (125 -> 110 below 4 MB free) | |
+
 
 ## AppFS
 - 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
 
 ## Lessons for the skill
+- A Miles Sound System game's own AdLib bank (Global Timbre Library, SAMPLE.AD / SAMPLE.OPL) with ymfm
+  (BSD-3-Clause) gives MIDI music without a GPL synth: 6-byte index {patch, bank, u32 offset}, then per
+  timbre u16 size 14, transpose, mod 20/40/60/80/E0, C0, car 20/40/60/80/E0. On the host 0.8% of real time.
+  Source: components/opl/opl_midi.c (fb9ec27). Badge: not yet. Belongs: port-game audio.md.
 - A sibling port of the same game for another ESP32-P4 badge (why-th for the WHY2025) built for the
   Tanmatsu on its first try: one BSP call (`bsp_display_get_rotation`) was the only difference from badge-bsp
   2.0.3. Source: main/platform.c. Badge: no. Belongs: port-game other-ports.md.
