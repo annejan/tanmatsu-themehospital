@@ -56,6 +56,9 @@
 | 3 | 024557b | OPL3 at half its clock (24858 Hz), pitch and envelope rates corrected in opl_chip.cpp; ymfm OPL3 code in IRAM | Music "sounded good" (human). Mixing 37-38% of core 1 (was 78-79%). Main menu 32-37 fps. Free PSRAM 17.7-18.3 MB. Clean exit. The log has only the menu. |
 
 
+- Build 4 (1fac9b2): missing-data screen checked on the badge unattended (camera): text readable, upright;
+  left with badge_recover (it waits for a key). DATA renamed for the test and back.
+
 ## AppFS
 - 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
 
