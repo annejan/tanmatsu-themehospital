@@ -44,7 +44,7 @@
 |---|---|---|---|
 | 1 | 8584292 | why-th on badge-bsp 2.0.3, SD log, crash record | Plays (human: sound effects work, looks good, feels OK). First frame 16 s after start; menu 27-28 fps; first level 16-22 fps (why-th on the WHY2025: ~15.5). Free PSRAM fell to 2017 KB in the level after 2 min: memory is the risk. Exit with Fn+Esc clean. |
 | 2 | addbf56 | Music (OPL3), fork memory changes, adaptive Lua GC pause (125 -> 110 below 4 MB free) | First start: no music, SAMPLE.AD was not on the card (copied now). Then: music plays, "felt smooth" (human). Free PSRAM: menu 17.6-18.4 MB (was 12.7), level 10.3-11.8 MB (was 2.0-5.5). Menu 28-38 fps, level 15-22 fps. But the OPL3 takes 78-79% of core 1. |
-| 3 | (this commit) | OPL3 at half its clock (24858 Hz), pitch and envelope rates corrected in opl_chip.cpp; ymfm OPL3 code in IRAM | |
+| 3 | 024557b | OPL3 at half its clock (24858 Hz), pitch and envelope rates corrected in opl_chip.cpp; ymfm OPL3 code in IRAM | Music "sounded good" (human). Mixing 37-38% of core 1 (was 78-79%). Main menu 32-37 fps. Free PSRAM 17.7-18.3 MB. Clean exit. The log has only the menu. |
 
 
 ## AppFS
