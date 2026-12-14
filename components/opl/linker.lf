@@ -1,4 +1,4 @@
-# The OPL3 runs in the audio task 49716 times a second: its code (ymfm's YMF262: every function of
+# The OPL3 runs in the audio task 24858 times a second (opl_chip.cpp): its code (ymfm's YMF262: every function of
 # opl_registers_base<4>, about 10 KB) and the chip wrapper go to IRAM, out of reach of flash cache misses.
 # SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
 # SPDX-License-Identifier: MIT

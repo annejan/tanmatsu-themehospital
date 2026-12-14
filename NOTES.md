@@ -44,12 +44,15 @@
 |---|---|---|---|
 | 1 | 8584292 | why-th on badge-bsp 2.0.3, SD log, crash record | Plays (human: sound effects work, looks good, feels OK). First frame 16 s after start; menu 27-28 fps; first level 16-22 fps (why-th on the WHY2025: ~15.5). Free PSRAM fell to 2017 KB in the level after 2 min: memory is the risk. Exit with Fn+Esc clean. |
 | 2 | addbf56 | Music (OPL3), fork memory changes, adaptive Lua GC pause (125 -> 110 below 4 MB free) | First start: no music, SAMPLE.AD was not on the card (copied now). Then: music plays, "felt smooth" (human). Free PSRAM: menu 17.6-18.4 MB (was 12.7), level 10.3-11.8 MB (was 2.0-5.5). Menu 28-38 fps, level 15-22 fps. But the OPL3 takes 78-79% of core 1. |
+| 3 | (this commit) | OPL3 at half its clock (24858 Hz), pitch and envelope rates corrected in opl_chip.cpp; ymfm OPL3 code in IRAM | |
 
 
 ## AppFS
 - 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
 
 ## Lessons for the skill
+- ymfm's YMF262 at 49716 Hz costs 62-63% of a P4 core (oplbench: 8 s of FORTUNE.XMI, 18 voices, core 1), with its code in flash or in IRAM alike: it is bound by instructions, not by cache misses. Run it on a halved clock and correct the registers on the way in: each frequency number doubled, each attack, decay and release rate +1 (the OPL doubles a rate per step). Host check: A4 stays 440 Hz; the 20 ms loudness envelope correlates 0.973 with the full-rate render. Only the LFOs and noise run slower. Source: components/opl/opl_chip.cpp. Badge: yes (the 62%). Belongs: audio.md.
+- ldgen fragments: a [sections] entry takes no wildcard inside a name, only a trailing +, which matches the name or name.*; a symbol entry with a dot (GCC .isra/.part clones) does not parse. For C++ templates, list the exact section names from objdump -h. Source: components/opl/linker.lf. Badge: no. Belongs: scaffold/toolchain.md.
 - A Miles Sound System game's own AdLib bank (Global Timbre Library, SAMPLE.AD / SAMPLE.OPL) with ymfm
   (BSD-3-Clause) gives MIDI music without a GPL synth: 6-byte index {patch, bank, u32 offset}, then per
   timbre u16 size 14, transpose, mod 20/40/60/80/E0, C0, car 20/40/60/80/E0. On the host 0.8% of real time.
