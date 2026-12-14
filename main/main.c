@@ -51,9 +51,27 @@ static void *lua_alloc(void *ud, void *ptr, size_t osize, size_t nsize) {
     return heap_caps_realloc(ptr, nsize, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
 }
 
+// The pause of the collector: a new cycle starts when the heap has grown to pause% of what was in use after
+// the last one. 125 is faster; with little PSRAM left the heap may not grow as far.
+#define GC_PAUSE     125
+#define GC_PAUSE_LOW 110
+static lua_State *game_lua;
+static int        gc_pause = GC_PAUSE;
+
+void th_lua_gc_adapt(void) {
+    if (!game_lua) return;
+    size_t free_kb = heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024;
+    int    pause   = free_kb < 4096 ? GC_PAUSE_LOW : free_kb > 6144 ? GC_PAUSE : gc_pause;
+    if (pause == gc_pause) return;
+    gc_pause = pause;
+    lua_gc(game_lua, LUA_GCINC, pause, 400, 0);
+    ESP_LOGI(TAG, "%u KB of PSRAM free: Lua collector pause %d%%", (unsigned)free_kb, pause);
+}
+
 lua_State *__wrap_luaL_newstate(void) {
     lua_State *L = lua_newstate(lua_alloc, NULL);
-    if (L) lua_gc(L, LUA_GCINC, 125, 400, 0);
+    if (L) lua_gc(L, LUA_GCINC, GC_PAUSE, 400, 0);
+    if (!game_lua) game_lua = L;
 #ifdef TH_PROFILE
     if (L) luaprof_attach(L);
 #endif

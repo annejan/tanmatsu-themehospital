@@ -336,7 +336,12 @@ void th_soft_frame_end(void) {
     xSemaphoreGive(pic_lock);
     xTaskNotifyGive(present_task);
     frames++;
-    uint32_t now = thsdl_platform_ticks();
+    uint32_t        now = thsdl_platform_ticks();
+    static uint32_t gc_t0;
+    if (now - gc_t0 >= 1000) {
+        gc_t0 = now;
+        th_lua_gc_adapt();
+    }
     if (now - fps_t0 >= 10000) {
         int plays, peak;
         thsdl_mixer_stats(&plays, &peak);

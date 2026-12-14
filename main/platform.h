@@ -6,3 +6,5 @@
 bool platform_init(void);
 // Fn + Esc was pressed.
 bool platform_quit_requested(void);
+// The Lua collector's pause after the free PSRAM (main.c); from the game task, once a second.
+void th_lua_gc_adapt(void);

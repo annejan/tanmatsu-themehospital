@@ -29,9 +29,13 @@ add_executable(th_host
   ${SRC}/th_map_overlays.cpp ${SRC}/th_movie.cpp ${SRC}/th_pathfind.cpp ${SRC}/th_sound.cpp
   ${SRC}/th_strings.cpp ${SRC}/xmi2mid.cpp ${SRC}/main.cpp
   ${CORSIXTH_DIR}/CorsixTH/SrcUnshared/main.cpp
+  ${APP}/components/opl/opl_chip.cpp ${APP}/components/opl/opl_midi.c ${APP}/components/opl/midi_file.c
+  ${APP}/components/opl/ymfm/src/ymfm_opl.cpp ${APP}/components/opl/ymfm/src/ymfm_adpcm.cpp
+  ${APP}/components/opl/ymfm/src/ymfm_pcm.cpp
   host_platform.c)
 target_include_directories(th_host PRIVATE
-  ${APP}/components/corsixth ${APP}/components/thsdl/include ${APP}/components/lua/lua
+  ${APP}/components/corsixth ${APP}/components/thsdl/include ${APP}/components/opl/include
+  ${APP}/components/opl/ymfm/src ${APP}/components/lua/lua
   ${APP}/components/lpeg/lpeg ${APP}/components/lfs/luafilesystem/src ${CORSIXTH_DIR}/libs/rnc ${SRC})
 target_compile_definitions(th_host PRIVATE LUA_USE_LINUX
   CORSIX_TH_INTERPRETER_PATH="${CORSIXTH_DIR}/CorsixTH/CorsixTH.lua")
