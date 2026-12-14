@@ -9,6 +9,8 @@
   card with a card reader.
 
 ## Questions for the human (open)
+- Push the headroom fix (one commit, local on why-th-music in the scratchpad clone) to the open music PR
+  sebastius/why2025-tanmatsu#1? Waiting: pushes are the human's call tonight.
 - Push: annejan/tanmatsu-themehospital does not exist on GitHub yet. Create it and push main? (CI and the
   CorsixTH submodule on annejan/CorsixTH are ready for it.)
 - App repository: ship CorsixTH's own files (Lua scripts, bitmaps, campaigns: MIT, 402 files, about 16 MB)
