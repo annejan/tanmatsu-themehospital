@@ -8,9 +8,15 @@ needed, and lets the platform draw the cursor.
 
 This port starts from Sebastian's
 [why-th](https://github.com/sebastius/why2025-tanmatsu/tree/main/apps/why-th) for the WHY2025 badge. It adds
-the Tanmatsu BSP, the SD log and the crash record of the other Tanmatsu ports.
+the Tanmatsu BSP, music, about 6-9 MB more free memory, the SD log and the crash record of the other
+Tanmatsu ports.
 
-Status: work in progress.
+Status: playable. Measured on the badge: 32-37 frames a second in the main menu, 23 in the first level, with
+music and sound. The game is drawn at 640x480 and scaled to the panel 1:1, with black bars left and right.
+
+Music: the game's MIDI songs on an emulated OPL3 (Yamaha YMF262), with the game's own AdLib instruments, as on a
+Sound Blaster 16. The emulator is [ymfm](https://github.com/aaronsgiles/ymfm). It runs on the second core and
+takes about half of that core.
 
 ## Game data
 
@@ -23,6 +29,9 @@ repository does not contain any part of the game.
 | `/th/CorsixTH/` | From `components/corsixth/CorsixTH/CorsixTH/`: `CorsixTH.lua`, `Lua`, `Bitmap`, `Campaigns`, `Levels`, `Graphics` |
 | `/th/config/CorsixTH/` | Written by the game: `config.txt` (made on the first start) and `Saves/` |
 | `/th/log.txt` | The log of the last run (`log.old.txt`: the run before it) |
+
+Without the game data or CorsixTH's files, the app shows what to copy where, and returns to the launcher on a
+key.
 
 ## Controls
 
@@ -48,4 +57,7 @@ in `host/CMakeLists.txt`).
 
 ## Licence
 
-MIT, as CorsixTH and why-th. See `LICENSE`.
+The port is MIT, as CorsixTH and why-th (`main/crash.c` and `main/crash.h`: BSD-2-Clause). The app also
+contains ymfm (BSD-3-Clause), Lua, LPeg, LuaFileSystem, FreeType, the badge support package, pax-gfx and
+ESP-IDF. `LICENSE` lists which part is under which licence and has every licence text;
+`tools/make-license.sh` writes it.
