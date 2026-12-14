@@ -30,6 +30,8 @@
   host (host/, pixel compare of the level's first frame): lazy language chunks (Lua heap after level load
   14.3 -> 9.2 MB on the host), sound cache 2 -> 1 MB, slim original map tiles (~0.9 MB), weak cache of full
   screen pictures (6.2 -> 5.6 MB images). These are for a PR to sebastius/CorsixTH.
+- PR to sebastius: https://github.com/sebastius/CorsixTH/pull/1 (branch tanmatsu-memory on annejan/CorsixTH,
+  the submodule's URL now). When merged, point the submodule back at sebastius/CorsixTH why2025.
 - The fork's Lua files live on the card: after a change to Lua/, copy it to /sd/th/CorsixTH/Lua/.
 - Host: `TH_GC=inc:100:400` makes the game draw no frame at all (the collector never pauses): never set the
   pause to 100 on the badge.
