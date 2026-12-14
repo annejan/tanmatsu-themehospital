@@ -637,6 +637,14 @@ static void autotest(void) {
         ESP_LOGI(TAG, "profile written to /sd/th/profile.bin");
         next = N + 2;
     }
+#else
+    if (next == N && now - t0 > 150000) {  // the level ran for about 2 minutes: leave, as Fn + Esc does
+        quit_requested = true;
+        SDL_Event e = {.type = SDL_QUIT};
+        thsdl_push_event(&e);
+        ESP_LOGI(TAG, "autotest: done");
+        next = N + 1;
+    }
 #endif
     if (next >= N) return;
     if (now - t0 < clicks[next].ms) return;

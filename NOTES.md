@@ -8,6 +8,13 @@
 - Game data: GOG installer `setup_theme_hospital_v3_(28027).exe`, extracted with innoextract. Put on the
   card with a card reader.
 
+## Questions for the human (open)
+- Push: annejan/tanmatsu-themehospital does not exist on GitHub yet. Create it and push main? (CI and the
+  CorsixTH submodule on annejan/CorsixTH are ready for it.)
+- App repository: ship CorsixTH's own files (Lua scripts, bitmaps, campaigns: MIT, 402 files, about 16 MB)
+  as `assets`, so the player only copies the game data? The app would then look in /sd/apps/<slug>/CorsixTH
+  when /sd/th/CorsixTH is missing. Default until answered: no, the README says how to copy them.
+
 ## Decisions
 - Data on the card, same layout as why-th, so one card works for both:
   `/sd/th/hospital/` (DATA, DATAM, LEVELS, QDATA, QDATAM, SOUND/DATA, SOUND/MIDI), `/sd/th/CorsixTH/`
