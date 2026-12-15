@@ -9,7 +9,12 @@
   card with a card reader.
 
 ## Questions for the human (open)
-- None. The release (tag, CI binary on the badge, app repository PR) waits for the playtest of build 4.
+- None.
+
+## Release 0.1.0 (2026-12-15)
+- Local release build played by the human, tag v0.1.0, CI binary (1777904 bytes) installed and played by the
+  human. App repository: https://github.com/Nicolai-Electronics/app-repository/pull/314 (branch
+  add-themehospital-0.1.0 on annejan/app-repository; verify_metadata and license/cla pass).
 
 ## The human's answers (2026-12-15, "yes plz on all of it")
 - Repository pushed: https://github.com/annejan/tanmatsu-themehospital (public; CI passes on main).

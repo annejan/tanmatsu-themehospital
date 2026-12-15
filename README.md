@@ -11,6 +11,9 @@ This port starts from Sebastian's
 the Tanmatsu BSP, music, about 6-9 MB more free memory, drawing on both cores, the SD log and the crash record
 of the other Tanmatsu ports.
 
+Release: [v0.1.0](https://github.com/annejan/tanmatsu-themehospital/releases/tag/v0.1.0); in the app repository
+with [pull request 314](https://github.com/Nicolai-Electronics/app-repository/pull/314).
+
 Status: playable. Measured on the badge: about 30 frames a second in the first level, with music and sound.
 Both cores draw the frame; the second one also runs the music. The game is drawn at 640x480 and scaled to the panel 1:1, with black bars left and right.
 
