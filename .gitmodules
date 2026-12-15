@@ -1,7 +1,7 @@
 [submodule "components/corsixth/CorsixTH"]
 	path = components/corsixth/CorsixTH
 	url = https://github.com/annejan/CorsixTH.git
-	branch = tanmatsu-memory
+	branch = tanmatsu-speed
 [submodule "components/lua/lua"]
 	path = components/lua/lua
 	url = https://github.com/lua/lua.git
