@@ -95,6 +95,10 @@
   CorsixTH with badgelink fs mv; the log says "CorsixTH's files: /sd/apps/.../CorsixTH.lua", main menu on the
   camera. Moved back, app folder and app removed.
 
+- Build 5 (9c75e5e): the human stopped at once: no volume control, full volume. Build 6 (18fed7e): volume
+  keys, 60% at the first start. The human: "it all works" (level, save/load, USB mouse, music). Log of the
+  last run: volume 65-75%, Telink wireless mouse found while playing, internal RAM 50-55 KB free, clean exit.
+
 ## Test brief for the human (build 4, when awake)
 Install: `make install DEVICE=tanmatsu` (AppFS has room; the app was removed after each night test).
 1. Start; music in the menu. Campaign, level 1.

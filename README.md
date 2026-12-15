@@ -43,6 +43,7 @@ key.
 | Enter / Backspace | Left / right mouse button |
 | Fn + arrow keys | Scroll the hospital |
 | Fn + Esc | Go back to the launcher |
+| Volume keys | Volume, 5% a press (kept in `/th/volume.txt`; 60% at the first start) |
 
 ## Building
 
