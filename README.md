@@ -8,15 +8,15 @@ needed, and lets the platform draw the cursor.
 
 This port starts from Sebastian's
 [why-th](https://github.com/sebastius/why2025-tanmatsu/tree/main/apps/why-th) for the WHY2025 badge. It adds
-the Tanmatsu BSP, music, about 6-9 MB more free memory, the SD log and the crash record of the other
-Tanmatsu ports.
+the Tanmatsu BSP, music, about 6-9 MB more free memory, drawing on both cores, the SD log and the crash record
+of the other Tanmatsu ports.
 
-Status: playable. Measured on the badge: 32-37 frames a second in the main menu, 23 in the first level, with
-music and sound. The game is drawn at 640x480 and scaled to the panel 1:1, with black bars left and right.
+Status: playable. Measured on the badge: about 30 frames a second in the first level, with music and sound.
+Both cores draw the frame; the second one also runs the music. The game is drawn at 640x480 and scaled to the panel 1:1, with black bars left and right.
 
 Music: the game's MIDI songs on an emulated OPL3 (Yamaha YMF262), with the game's own AdLib instruments, as on a
 Sound Blaster 16. The emulator is [ymfm](https://github.com/aaronsgiles/ymfm). It runs on the second core and
-takes about half of that core.
+takes about 40% of that core.
 
 ## Game data
 
