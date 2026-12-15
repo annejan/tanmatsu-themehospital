@@ -9,19 +9,17 @@
   card with a card reader.
 
 ## Questions for the human (open)
-- why-th (sebastius/why2025-tanmatsu) has the same renderer: the two-core drawing is ready for it as a local
-  branch why-th-two-cores in the scratchpad clone (copy: build/upstream/0001-Theme-Hospital-draw-the-frame-s-
-  bands-on-both-cores.patch); ./build.sh tanmatsu builds. It needs the CorsixTH tanmatsu-speed PR first. Push
-  and open it?
-- Push annejan/CorsixTH branch tanmatsu-speed (on top of tanmatsu-memory: Window:draw reuses one table,
-  44% less Lua garbage; class.is cache; bands on a second core, 23.5 -> 30 fps) and open it as a second PR to sebastius/CorsixTH? The submodule points at it now.
-- Push the headroom fix (one commit, local on why-th-music in the scratchpad clone; a copy in build/upstream/*.patch) to the open music PR
-  sebastius/why2025-tanmatsu#1? Waiting: pushes are the human's call tonight.
-- Push: annejan/tanmatsu-themehospital does not exist on GitHub yet. Create it and push main? (CI and the
-  CorsixTH submodule on annejan/CorsixTH are ready for it.)
-- App repository: ship CorsixTH's own files (Lua scripts, bitmaps, campaigns: MIT, 402 files, about 16 MB)
-  as `assets`, so the player only copies the game data? The app would then look in /sd/apps/<slug>/CorsixTH
-  when /sd/th/CorsixTH is missing. Default until answered: no, the README says how to copy them.
+- None. The release (tag, CI binary on the badge, app repository PR) waits for the playtest of build 4.
+
+## The human's answers (2026-12-15, "yes plz on all of it")
+- Repository pushed: https://github.com/annejan/tanmatsu-themehospital (public; CI passes on main).
+- annejan/CorsixTH tanmatsu-speed pushed: https://github.com/sebastius/CorsixTH/pull/2 (on top of #1).
+- Headroom fix 87d4c41 pushed to the music PR https://github.com/sebastius/why2025-tanmatsu/pull/1 (comment
+  added).
+- why-th two-core drawing: https://github.com/sebastius/why2025-tanmatsu/pull/2 (needs CorsixTH#2; its
+  corsixth submodule points at annejan/CorsixTH 0788d71).
+- CorsixTH's own files go in the app repository package as assets (tools/bundle.py, 402 files, 15.7 MB,
+  external_only). main.c takes /sd/apps/com.annejan.themehospital/CorsixTH first, then /sd/th/CorsixTH.
 
 ## Decisions
 - Data on the card, same layout as why-th, so one card works for both:
@@ -93,6 +91,10 @@
   welcome closed, game clock running 6 -> 27 Jan, left by itself after 2.5 min. Release builds boot and play.
   The main menu shows a green notice box at its right (CorsixTH's own, also in debug builds).
 
+- Bundle path (9c75e5e, debug, unattended): /sd/th/CorsixTH moved to /sd/apps/com.annejan.themehospital/
+  CorsixTH with badgelink fs mv; the log says "CorsixTH's files: /sd/apps/.../CorsixTH.lua", main menu on the
+  camera. Moved back, app folder and app removed.
+
 ## Test brief for the human (build 4, when awake)
 Install: `make install DEVICE=tanmatsu` (AppFS has room; the app was removed after each night test).
 1. Start; music in the menu. Campaign, level 1.
@@ -126,3 +128,9 @@ Install: `make install DEVICE=tanmatsu` (AppFS has room; the app was removed aft
 - CorsixTH's first level runs faster on the Tanmatsu (16-22 fps) than on the WHY2025 (~15.5 fps) with the
   same code; the Tanmatsu's PSRAM runs at 200 MHz against 150. Source: /sd/th/log.txt of build 1. Badge: yes.
   Belongs: port-game storage-memory.md.
+- The launcher builds an asset's download URL with snprintf from source_file, unencoded, in 256 bytes
+  (tanmatsu-launcher main/app_management.c, 98acfb4): a space in source_file breaks the download. Give
+  source_file URL-safe names and keep the real name in target_file (tools/bundle.py). Badge: no (launcher
+  install not tried yet). Belongs: release.md.
+- badgelink `fs mv` moves a whole folder on the card: a cheap way to test another data path without
+  uploading hundreds of files. Badge: yes. Belongs: shared-badge.md or diagnostics.md.
