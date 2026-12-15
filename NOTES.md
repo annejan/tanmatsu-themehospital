@@ -77,6 +77,17 @@
   Lua the rest. Heat: only a smaller map_tile would help (flags as bits), but operator[] hands out bool&;
   left for later. Lua garbage: Window:draw fixed (fork tanmatsu-speed).
 
+- Autotest after the Lua changes (Window:draw table, class.is cache, text box check; headroom): level 1 at
+  23.4-24.0 fps (was 23.0-23.1), music peak 9-12k (no clipping), free PSRAM steady 10.6-11.5 MB, clean exit.
+  The new window.lua and class.lua are on the card in /sd/th/CorsixTH/Lua.
+
+## Test brief for the human (build 4, when awake)
+Install: `make install DEVICE=tanmatsu` (AppFS has room; the app was removed after each night test).
+1. Start; music in the menu. Campaign, level 1.
+2. Play 20-30 minutes: build GP, pharmacy, ward; hire staff; let it get busy.
+3. Save (menu), quit with Fn + Esc, start again, load the save.
+4. Listen: any crackle in loud music? Anything slow, odd or a crash?
+
 ## AppFS
 - 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
 
