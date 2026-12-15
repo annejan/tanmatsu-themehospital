@@ -66,6 +66,10 @@
   Mixer peak stuck at 16384: the OPL3's 16-bit output clipped (CANDY, FORTUNE: about 0.02% of samples).
   Fixed: 6 dB headroom in the chip, 6 dB gain after it; same loudness, no clipping in any of the 8 songs.
 
+- Host, 8 min in level 1 (no building): Lua heap a sawtooth of 9-18 MB per GC cycle, the lows steady at
+  11-12 MB, peak 17.1 -> 19.9 MB (64-bit host; smaller on the badge). No leak: the badge's falling free PSRAM
+  is garbage before a GC cycle. A built-up hospital still needs the human's long playtest.
+
 ## AppFS
 - 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
 
