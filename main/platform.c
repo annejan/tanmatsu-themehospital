@@ -12,7 +12,10 @@
 // Fn + Esc goes back to the launcher.
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <fcntl.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "bsp/audio.h"
 #include "bsp/device.h"
@@ -547,8 +550,43 @@ static void move_pointer(void) {
         pointer_moved((int)ptr_x - (int)ox, (int)ptr_y - (int)oy);
 }
 
+// ---- the volume keys: 5% a press, kept in /sd/th/volume.txt for the next start
+
+#define VOLUME_FILE "/sd/th/volume.txt"
+static int volume = 60;
+
+static void volume_load(void) {
+    char buf[8] = {0};
+    int  fd     = open(VOLUME_FILE, O_RDONLY);
+    if (fd < 0) return;
+    if (read(fd, buf, sizeof(buf) - 1) > 0) {
+        int v = atoi(buf);
+        if (v >= 0 && v <= 100) volume = v;
+    }
+    close(fd);
+}
+
+static void volume_step(int step) {
+    volume += step;
+    volume = volume < 0 ? 0 : (volume > 100 ? 100 : volume);
+    bsp_audio_set_volume(volume);
+    char buf[8];
+    int  n  = snprintf(buf, sizeof(buf), "%d\n", volume);
+    int  fd = open(VOLUME_FILE, O_WRONLY | O_CREAT | O_TRUNC, 0666);  // open/write: the input task has 4 KB of stack
+    if (fd >= 0) {
+        write(fd, buf, n);
+        close(fd);
+    }
+    ESP_LOGI(TAG, "volume %d%%", volume);
+}
+
 static void translate(const bsp_input_event_t *ev) {
     switch (ev->type) {
+        case INPUT_EVENT_TYPE_NAVIGATION:
+            if (ev->args_navigation.state && (ev->args_navigation.key == BSP_INPUT_NAVIGATION_KEY_VOLUME_UP ||
+                                              ev->args_navigation.key == BSP_INPUT_NAVIGATION_KEY_VOLUME_DOWN))
+                volume_step(ev->args_navigation.key == BSP_INPUT_NAVIGATION_KEY_VOLUME_UP ? 5 : -5);
+            return;  // everything else also arrives as a scancode
         case INPUT_EVENT_TYPE_SCANCODE: {
             uint32_t raw     = ev->args_scancode.scancode;
             bool     release = raw & BSP_INPUT_SCANCODE_RELEASE_MODIFIER;
@@ -801,7 +839,8 @@ static void audio_init(void) {
 #ifdef TH_AUTOTEST
     bsp_audio_set_volume(15);  // unattended runs: quiet, others sleep near the badge
 #else
-    bsp_audio_set_volume(100);  // Fn + -/= set the badge's master volume
+    volume_load();
+    bsp_audio_set_volume(volume);  // the volume keys change it (volume_step)
 #endif
     bsp_audio_set_amplifier(true);
     xTaskCreatePinnedToCore(audio_main, "audio", 8192, NULL, 10, NULL, 1);  // 8 KB: the OPL3 (ymfm)
