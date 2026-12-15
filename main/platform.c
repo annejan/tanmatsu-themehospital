@@ -636,6 +636,12 @@ static void autotest(void) {
         luaprof_stop("/sd/th/luaprof.txt");
         ESP_LOGI(TAG, "profile written to /sd/th/profile.bin");
         next = N + 2;
+    } else if (next == N + 2 && now - t0 > 65000) {  // leave, as Fn + Esc does
+        quit_requested = true;
+        SDL_Event e = {.type = SDL_QUIT};
+        thsdl_push_event(&e);
+        ESP_LOGI(TAG, "autotest: done");
+        next = N + 3;
     }
 #else
     if (next == N && now - t0 > 150000) {  // the level ran for about 2 minutes: leave, as Fn + Esc does
