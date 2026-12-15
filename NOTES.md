@@ -9,8 +9,10 @@
   card with a card reader.
 
 ## Questions for the human (open)
-- why-th (sebastius/why2025-tanmatsu) has the same renderer: bring the two-core drawing there too, as a PR
-  after the CorsixTH fork PR? Its platform.c would need the same drawers (not written yet).
+- why-th (sebastius/why2025-tanmatsu) has the same renderer: the two-core drawing is ready for it as a local
+  branch why-th-two-cores in the scratchpad clone (copy: build/upstream/0001-Theme-Hospital-draw-the-frame-s-
+  bands-on-both-cores.patch); ./build.sh tanmatsu builds. It needs the CorsixTH tanmatsu-speed PR first. Push
+  and open it?
 - Push annejan/CorsixTH branch tanmatsu-speed (on top of tanmatsu-memory: Window:draw reuses one table,
   44% less Lua garbage; class.is cache; bands on a second core, 23.5 -> 30 fps) and open it as a second PR to sebastius/CorsixTH? The submodule points at it now.
 - Push the headroom fix (one commit, local on why-th-music in the scratchpad clone; a copy in build/upstream/*.patch) to the open music PR
