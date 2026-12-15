@@ -87,6 +87,10 @@
   input 7, present 6): level 1 at 29.9-30.5 fps (was 23.4-24.0), music mixing 42%, internal RAM 52 KB free
   (two more 20 KB band buffers), stable over 2.5 min, clean exit. Host: frames identical with the thread.
 
+- Release build (RELEASE=1, autotest, two-core drawing; no log, so camera only): main menu, campaign, level 1,
+  welcome closed, game clock running 6 -> 27 Jan, left by itself after 2.5 min. Release builds boot and play.
+  The main menu shows a green notice box at its right (CorsixTH's own, also in debug builds).
+
 ## Test brief for the human (build 4, when awake)
 Install: `make install DEVICE=tanmatsu` (AppFS has room; the app was removed after each night test).
 1. Start; music in the menu. Campaign, level 1.
