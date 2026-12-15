@@ -26,7 +26,8 @@ repository does not contain any part of the game.
 | On the SD card | What |
 |---|---|
 | `/th/hospital/` | From the original game: `DATA`, `DATAM`, `LEVELS`, `QDATA`, `QDATAM`, `SOUND/DATA`, `SOUND/MIDI`, `SOUND/SAMPLE.AD` (the music's instruments) |
-| `/th/CorsixTH/` | From `components/corsixth/CorsixTH/CorsixTH/`: `CorsixTH.lua`, `Lua`, `Bitmap`, `Campaigns`, `Levels`, `Graphics` |
+| `/apps/com.annejan.themehospital/CorsixTH/` | CorsixTH's own files. An install from the app repository to the SD card puts them here; `make install-bundle` does the same over badgelink |
+| `/th/CorsixTH/` | Or copy them here by hand, from `components/corsixth/CorsixTH/CorsixTH/`: `CorsixTH.lua`, `Lua`, `Bitmap`, `Campaigns`, `Levels`, `Graphics`. The app's folder comes first when both have them |
 | `/th/config/CorsixTH/` | Written by the game: `config.txt` (made on the first start) and `Saves/` |
 | `/th/log.txt` | The log of the last run (`log.old.txt`: the run before it) |
 
@@ -49,8 +50,12 @@ key.
 git submodule update --init
 make build DEVICE=tanmatsu
 make install DEVICE=tanmatsu    # badgelink AppFS upload
+make install-bundle             # CorsixTH's files to /sd/apps/com.annejan.themehospital/CorsixTH (about 16 MB)
 make run DEVICE=tanmatsu
 ```
+
+`python3 tools/bundle.py` writes CorsixTH's files as `assets` into `metadata/metadata.json`;
+`python3 tools/bundle.py <app folder>` also copies them into a checkout of the app repository.
 
 ESP-IDF v6.0.2. `host/` builds the same code as a PC program for tests without the badge (see the comments
 in `host/CMakeLists.txt`).
@@ -60,4 +65,5 @@ in `host/CMakeLists.txt`).
 The port is MIT, as CorsixTH and why-th (`main/crash.c` and `main/crash.h`: BSD-2-Clause). The app also
 contains ymfm (BSD-3-Clause), Lua, LPeg, LuaFileSystem, FreeType, the badge support package, pax-gfx and
 ESP-IDF. `LICENSE` lists which part is under which licence and has every licence text;
-`tools/make-license.sh` writes it.
+`tools/make-license.sh` writes it. The app repository package also brings CorsixTH's own files (MIT); never any
+part of Theme Hospital itself.

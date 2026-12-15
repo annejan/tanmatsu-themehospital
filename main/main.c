@@ -2,7 +2,8 @@
 // renderer. From why-th (sebastius/why2025-tanmatsu apps/why-th/main/main.c, be56e31), with the SD log
 // and the crash record of the other Tanmatsu ports.
 // The game's files go in /sd/th: CorsixTH/ (CorsixTH's Lua scripts and graphics) and hospital/ (the
-// original game's files). SPDX-License-Identifier: MIT
+// original game's files). An install from the app repository brings CorsixTH/ along in the app's folder
+// (tools/bundle.py); that copy comes first, because it matches the binary. SPDX-License-Identifier: MIT
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,7 +36,8 @@
 static const char *TAG = "th";
 
 #define ROOT    "/sd/th"
-#define SCRIPTS ROOT "/CorsixTH/CorsixTH.lua"
+#define SCRIPTS_APP "/sd/apps/com.annejan.themehospital/CorsixTH/CorsixTH.lua"  // from the app repository
+#define SCRIPTS     ROOT "/CorsixTH/CorsixTH.lua"                                // copied by hand
 #define GAME    ROOT "/hospital"
 #define CONFIG  ROOT "/config"
 
@@ -135,10 +137,12 @@ static void fail(const char *why) {
     bsp_device_restart_to_launcher();
 }
 
+static char interpreter[96];  // "--interpreter=" and the CorsixTH.lua that main_task found
+
 static void game_task(void *arg) {
     (void)arg;
-    char *argv[] = {"corsix-th", NULL};
-    int   code   = corsixth_run(1, argv);
+    char *argv[] = {"corsix-th", interpreter, NULL};
+    int   code   = corsixth_run(2, argv);
     ESP_LOGI(TAG, "CorsixTH exits (%d): back to the launcher", code);
     tpk_sdlog_stop();
     bsp_device_restart_to_launcher();
@@ -180,12 +184,14 @@ void app_main(void) {
         bsp_device_restart_to_launcher();
     }
     tpk_sdlog_flush();
-    if (stat(SCRIPTS, &st) != 0) {
+    const char *scripts = stat(SCRIPTS_APP, &st) == 0 ? SCRIPTS_APP : SCRIPTS;
+    if (stat(scripts, &st) != 0) {
         fail("CorsixTH's files not found.\n\n"
-             "Copy the CorsixTH folder of CorsixTH (the folder\n"
-             "with CorsixTH.lua, Lua, Bitmap, Campaigns and\n"
-             "Levels) to the folder th on the SD card:\n"
-             ROOT "/CorsixTH/CorsixTH.lua must exist.");
+             "Install Theme Hospital from the app repository\n"
+             "to the SD card. Or copy the CorsixTH folder of\n"
+             "CorsixTH (with CorsixTH.lua, Lua, Bitmap,\n"
+             "Campaigns and Levels) to the folder th on the\n"
+             "SD card: " ROOT "/CorsixTH/CorsixTH.lua must exist.");
     }
     if (stat(GAME "/DATA", &st) != 0) {
         fail("Game data not found.\n\n"
@@ -194,6 +200,8 @@ void app_main(void) {
              "original CD) to the folder th/hospital on the\n"
              "SD card: " GAME "/DATA must exist.");
     }
+    snprintf(interpreter, sizeof(interpreter), "--interpreter=%s", scripts);
+    ESP_LOGI(TAG, "CorsixTH's files: %s", scripts);
     make_config();
     if (oplbench_run(GAME "/SOUND/SAMPLE.AD")) {
         tpk_sdlog_stop();

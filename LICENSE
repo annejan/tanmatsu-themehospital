@@ -6,12 +6,14 @@ an open source reimplementation of Theme Hospital (Bullfrog Productions, 1997),
 on the Tanmatsu badge. It needs the data of the original game, which is not part
 of the app. The parts of the app have these licences; the texts follow below.
 
-1. CorsixTH (components/corsixth/CorsixTH, a git submodule: the why2025 branch
-   of sebastius/CorsixTH, which adds the software renderer for ESP32-P4 badges)
-   is copyright the CorsixTH contributors, under the MIT licence. Its licence
-   file, below, also covers the libraries the app builds in: Lua, LPeg,
-   LuaFileSystem and FreeType. The app does not use its FFmpeg, SDL, whereami,
-   Tracy or font code.
+1. CorsixTH (components/corsixth/CorsixTH, a git submodule: annejan/CorsixTH,
+   based on the why2025 branch of sebastius/CorsixTH, which adds the software
+   renderer for ESP32-P4 badges) is copyright the CorsixTH contributors, under
+   the MIT licence. Its licence file, below, also covers the libraries the app
+   builds in: Lua, LPeg, LuaFileSystem and FreeType. The app does not use its
+   FFmpeg, SDL, whereami, Tracy or font code. The app repository package also
+   brings CorsixTH's Lua scripts, bitmaps, campaigns and levels, under the
+   same licence.
 
 2. ymfm (components/opl/ymfm, a git submodule) is copyright (c) 2021 Aaron
    Giles, under the BSD 3-clause licence. The app uses its YMF262 (OPL3).

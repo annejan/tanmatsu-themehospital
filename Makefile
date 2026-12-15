@@ -94,4 +94,16 @@ fullclean: clean
 
 APP_EXECUTABLE ?= themehospital.bin
 
+# CorsixTH's own files in the app's folder on the SD card, where the launcher
+# puts them in an install from the app repository (tools/bundle.py). About
+# 400 files and 16 MB. "fs mkdir" on a folder that exists makes badgelink
+# wait for a time-out: look first.
+.PHONY: install-bundle
+install-bundle: tpk-check-slug
+	src=$(abspath components/corsixth/CorsixTH/CorsixTH); dest=$(SD_APP_DIR)/CorsixTH; \
+	{ echo /sd/apps; echo $(SD_APP_DIR); echo $$dest; python3 tools/bundle.py --dirs | sed "s|^|$$dest/|"; } | \
+	while IFS= read -r d; do ($(BADGELINK) fs stat "$$d" > /dev/null 2>&1) || ($(BADGELINK) fs mkdir "$$d") || exit 1; done; \
+	python3 tools/bundle.py --list | \
+	while IFS= read -r f; do ($(BADGELINK) fs upload "$$dest/$$f" "$$src/$$f") || exit 1; done
+
 include port-kit/port-kit.mk
