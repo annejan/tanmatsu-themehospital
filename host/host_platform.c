@@ -292,3 +292,25 @@ uint16_t *th_soft_band_done(uint16_t *band, int y0, int rows) {
     memcpy(frame + (size_t)y0 * frame_w, band, (size_t)rows * frame_w * 2);
     return band;
 }
+
+// A second thread draws bands too, as the badge's second core does (TH_WORKER=0: not).
+static pthread_t worker_thread;
+static uint16_t *worker_buf;
+static void     (*worker_fn)(void *);
+static void      *worker_arg;
+static void      *worker_main(void *arg) {
+    (void)arg;
+    worker_fn(worker_arg);
+    return NULL;
+}
+bool th_soft_band_worker_start(void (*fn)(void *), void *arg) {
+    const char *e = getenv("TH_WORKER");
+    if (e && !strcmp(e, "0")) return false;
+    if (!worker_buf) worker_buf = malloc((size_t)frame_w * 32 * 2);
+    worker_fn  = fn;
+    worker_arg = arg;
+    return pthread_create(&worker_thread, NULL, worker_main, NULL) == 0;
+}
+uint16_t *th_soft_band_worker_buffer(void) { return worker_buf; }
+uint16_t *th_soft_band_worker_done(uint16_t *band, int y0, int rows) { return th_soft_band_done(band, y0, rows); }
+void      th_soft_band_worker_wait(void) { pthread_join(worker_thread, NULL); }

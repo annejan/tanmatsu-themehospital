@@ -10,7 +10,7 @@
 
 ## Questions for the human (open)
 - Push annejan/CorsixTH branch tanmatsu-speed (on top of tanmatsu-memory: Window:draw reuses one table,
-  44% less Lua garbage) and open it as a second PR to sebastius/CorsixTH? The submodule points at it now.
+  44% less Lua garbage; class.is cache; bands on a second core, 23.5 -> 30 fps) and open it as a second PR to sebastius/CorsixTH? The submodule points at it now.
 - Push the headroom fix (one commit, local on why-th-music in the scratchpad clone; a copy in build/upstream/*.patch) to the open music PR
   sebastius/why2025-tanmatsu#1? Waiting: pushes are the human's call tonight.
 - Push: annejan/tanmatsu-themehospital does not exist on GitHub yet. Create it and push main? (CI and the
@@ -81,6 +81,10 @@
   23.4-24.0 fps (was 23.0-23.1), music peak 9-12k (no clipping), free PSRAM steady 10.6-11.5 MB, clean exit.
   The new window.lua and class.lua are on the card in /sd/th/CorsixTH/Lua.
 
+- Drawing on both cores (bands from one counter; drawer 1 a task on core 1 at priority 5, below sound 10,
+  input 7, present 6): level 1 at 29.9-30.5 fps (was 23.4-24.0), music mixing 42%, internal RAM 52 KB free
+  (two more 20 KB band buffers), stable over 2.5 min, clean exit. Host: frames identical with the thread.
+
 ## Test brief for the human (build 4, when awake)
 Install: `make install DEVICE=tanmatsu` (AppFS has room; the app was removed after each night test).
 1. Start; music in the menu. Campaign, level 1.
@@ -92,6 +96,11 @@ Install: `make install DEVICE=tanmatsu` (AppFS has room; the app was removed aft
 - 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
 
 ## Lessons for the skill
+- A band renderer (record the frame's draw operations, play them back per band in internal RAM) splits over two
+  cores with one atomic band counter and a second render target for the other core: 23.5 -> 30 fps in Theme
+  Hospital's first level, while core 1 also runs the OPL3 (42%). Drawing from PSRAM sprites was not bandwidth
+  bound here. Source: CorsixTH fork th_gfx_soft.cpp play_bands(), main/platform.c drawers. Badge: yes.
+  Belongs: display.md.
 - A mixer peak that sits at exactly full scale times the volume setting is a synth clipping inside itself, not the
   mixer: ymfm clamps its output to 16 bits. Leave headroom in the chip (here 6 dB on every voice's total level)
   and add the gain back after it. Source: components/opl/opl_midi.c HEADROOM. Badge: yes (peak 16384 in the log).
