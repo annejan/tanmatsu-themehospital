@@ -9,6 +9,8 @@
   card with a card reader.
 
 ## Questions for the human (open)
+- why-th (sebastius/why2025-tanmatsu) has the same renderer: bring the two-core drawing there too, as a PR
+  after the CorsixTH fork PR? Its platform.c would need the same drawers (not written yet).
 - Push annejan/CorsixTH branch tanmatsu-speed (on top of tanmatsu-memory: Window:draw reuses one table,
   44% less Lua garbage; class.is cache; bands on a second core, 23.5 -> 30 fps) and open it as a second PR to sebastius/CorsixTH? The submodule points at it now.
 - Push the headroom fix (one commit, local on why-th-music in the scratchpad clone; a copy in build/upstream/*.patch) to the open music PR
@@ -90,7 +92,8 @@ Install: `make install DEVICE=tanmatsu` (AppFS has room; the app was removed aft
 1. Start; music in the menu. Campaign, level 1.
 2. Play 20-30 minutes: build GP, pharmacy, ward; hire staff; let it get busy.
 3. Save (menu), quit with Fn + Esc, start again, load the save.
-4. Listen: any crackle in loud music? Anything slow, odd or a crash?
+4. Plug in the USB mouse while the game runs (internal RAM is lower now: 52 KB free).
+5. Listen: any crackle or stutter in the music (core 1 now also draws)? Anything slow, odd or a crash?
 
 ## AppFS
 - 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
