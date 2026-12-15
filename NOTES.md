@@ -9,6 +9,8 @@
   card with a card reader.
 
 ## Questions for the human (open)
+- Push annejan/CorsixTH branch tanmatsu-speed (on top of tanmatsu-memory: Window:draw reuses one table,
+  44% less Lua garbage) and open it as a second PR to sebastius/CorsixTH? The submodule points at it now.
 - Push the headroom fix (one commit, local on why-th-music in the scratchpad clone; a copy in build/upstream/*.patch) to the open music PR
   sebastius/why2025-tanmatsu#1? Waiting: pushes are the human's call tonight.
 - Push: annejan/tanmatsu-themehospital does not exist on GitHub yet. Create it and push main? (CI and the
@@ -69,6 +71,11 @@
 - Host, 8 min in level 1 (no building): Lua heap a sawtooth of 9-18 MB per GC cycle, the lows steady at
   11-12 MB, peak 17.1 -> 19.9 MB (64-bit host; smaller on the badge). No leak: the badge's falling free PSRAM
   is garbage before a GC cycle. A built-up hospital still needs the human's long playtest.
+
+- Badge profile, level 1 (profile build, 30 s): drawing 53% of core 0 (draw_indexed_run: sprite bytes from
+  PSRAM), heat simulation 11% (update_temperatures streams all 16384 tiles, 84 bytes each, every world tick),
+  Lua the rest. Heat: only a smaller map_tile would help (flags as bits), but operator[] hands out bool&;
+  left for later. Lua garbage: Window:draw fixed (fork tanmatsu-speed).
 
 ## AppFS
 - 2026-12-14: OpenDUNE (com.annejan.opendune) deleted for room, the human's choice. Theme Hospital: 28 pages.
