@@ -703,6 +703,9 @@ static void usb_mouse_poll(void) {
 
 #ifdef TH_AUTOTEST
 // Testing without hands: close the music notice, Campaign, Start, close the welcome; from the first frame on.
+// With a saved game to load there is nothing to click, and main.c sets how long to run.
+uint32_t platform_autotest_ms;
+
 static void autotest(void) {
     static const struct {
         uint32_t ms;
@@ -713,7 +716,10 @@ static void autotest(void) {
     static int      next;
     if (!pic_w) return;
     uint32_t now = thsdl_platform_ticks();
-    if (!t0) t0 = now;
+    if (!t0) {
+        t0 = now;
+        if (platform_autotest_ms) next = N;
+    }
 #ifdef TH_PROFILE
     if (next == N && now - t0 > 30000) {  // the level runs: 30 s of it
         tpk_profiler_start(xTaskGetCurrentTaskHandle(), 0);
@@ -733,11 +739,13 @@ static void autotest(void) {
         next = N + 3;
     }
 #else
-    if (next == N && now - t0 > 150000) {  // the level ran for about 2 minutes: leave, as Fn + Esc does
+    // The level ran for about 2 minutes, a saved game for its own time: leave, as Fn + Esc does.
+    if (next == N && now - t0 > (platform_autotest_ms ? platform_autotest_ms : 150000)) {
         quit_requested = true;
         SDL_Event e = {.type = SDL_QUIT};
         thsdl_push_event(&e);
-        ESP_LOGI(TAG, "autotest: done");
+        ESP_LOGI(TAG, "autotest: done, %u bytes of the game task's stack never used",
+                 (unsigned)uxTaskGetStackHighWaterMark(NULL));
         next = N + 1;
     }
 #endif

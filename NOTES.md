@@ -14,7 +14,13 @@
 ## Release 0.1.0 (2026-12-15)
 - Local release build played by the human, tag v0.1.0, CI binary (1777904 bytes) installed and played by the
   human. App repository: https://github.com/Nicolai-Electronics/app-repository/pull/314 (branch
-  add-themehospital-0.1.0 on annejan/app-repository; verify_metadata and license/cla pass).
+  add-themehospital-0.1.0 on annejan/app-repository; verify_metadata and license/cla pass). Merged 2026-12-15.
+- Store checked from the host (2026-12-16): all 402 assets at https://apps.tanmatsu.cloud/v1/repository/
+  com.annejan.themehospital/ are the same as the local files (15689857 bytes), themehospital.bin has the SHA-256
+  of the v0.1.0 release asset. Longest asset URL 141 characters (the launcher's buffer: 256). Not tested: the
+  install in the launcher itself.
+- Merged by sebastius: CorsixTH #1 and #2, why2025-tanmatsu #1 and #2. The submodule points at
+  sebastius/CorsixTH why2025 again (e3ce36c: the same tree as our 0788d71).
 
 ## The human's answers (2026-12-15, "yes plz on all of it")
 - Repository pushed: https://github.com/annejan/tanmatsu-themehospital (public; CI passes on main).
@@ -51,7 +57,7 @@
 - Music PR to sebastius: https://github.com/sebastius/why2025-tanmatsu/pull/1 (branch why-th-music on
   annejan/why2025-tanmatsu; ./build.sh tanmatsu builds, why2025 needs his patched IDF).
 - PR to sebastius: https://github.com/sebastius/CorsixTH/pull/1 (branch tanmatsu-memory on annejan/CorsixTH,
-  the submodule's URL now). When merged, point the submodule back at sebastius/CorsixTH why2025.
+  merged 2026-12-15; the submodule is back at sebastius/CorsixTH why2025).
 - The fork's Lua files live on the card: after a change to Lua/, copy it to /sd/th/CorsixTH/Lua/.
 - Host: `TH_GC=inc:100:400` makes the game draw no frame at all (the collector never pauses): never set the
   pause to 100 on the badge.
@@ -101,8 +107,20 @@
   camera. Moved back, app folder and app removed.
 
 - Build 5 (9c75e5e): the human stopped at once: no volume control, full volume. Build 6 (18fed7e): volume
-  keys, 60% at the first start. The human: "it all works" (level, save/load, USB mouse, music). Log of the
+  keys, 60% at the first start. The human: "it all works" (they did not name save/load, see below). Log of the
   last run: volume 65-75%, Telink wireless mouse found while playing, internal RAM 50-55 KB free, clean exit.
+
+- Merged CorsixTH (2026-12-16, autotest, unattended): level 1 at 29.7-30.9 fps, free PSRAM 10.7-11.7 MB,
+  clean exit.
+- Save and load (2026-12-16, autotest, unattended): no build had shown it on the badge before; the card had no
+  save at all. Run 1: level 1 with daily autosaves, 17 files of 547 KB (2 to 18 January). Run 2: loaded the
+  newest, played on to 29 January, saved each day. No error, clean exits, 56.7 KB of the game task's stack never
+  used. A save stops the picture for about 3 s (20 instead of 30 fps with one save in about 8 s; calculated,
+  not timed). Normal play autosaves once a game month. Not tested: the save and load windows by hand, a save of
+  a built-up hospital.
+- The autotest has its own settings and saves in /sd/th/autotest (main.c), never the player's. With
+  CorsixTH/Saves/test.sav there it runs that for 6 minutes; with autosaves from an earlier run it loads the
+  newest; else it clicks into level 1. The autosaves of 2026-12-16 are still on the card.
 
 ## Test brief for the human (build 4, when awake)
 Install: `make install DEVICE=tanmatsu` (AppFS has room; the app was removed after each night test).

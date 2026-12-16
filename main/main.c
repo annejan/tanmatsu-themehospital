@@ -39,7 +39,13 @@ static const char *TAG = "th";
 #define SCRIPTS_APP "/sd/apps/com.annejan.themehospital/CorsixTH/CorsixTH.lua"  // from the app repository
 #define SCRIPTS     ROOT "/CorsixTH/CorsixTH.lua"                                // copied by hand
 #define GAME    ROOT "/hospital"
+#ifdef TH_AUTOTEST
+#define CONFIG  ROOT "/autotest"  // settings and saves of its own: a test run never writes over the player's
+#define AUTOTEST_SAVE      CONFIG "/CorsixTH/Saves/test.sav"   // put there by hand: runs 6 minutes
+#define AUTOTEST_AUTOSAVES CONFIG "/CorsixTH/Saves/Autosaves"  // from the run before: loads the newest
+#else
 #define CONFIG  ROOT "/config"
+#endif
 
 int       corsixth_run(int argc, char **argv);
 uint16_t *th_soft_frame_begin(int width, int height, int *stride);
@@ -86,10 +92,12 @@ lua_State *__wrap_luaL_newstate(void) {
 
 // ---- the first start: CorsixTH's settings for the badge
 static void make_config(void) {
-    struct stat st;
     mkdir(CONFIG, 0777);
     mkdir(CONFIG "/CorsixTH", 0777);
+#ifndef TH_AUTOTEST  // the autotest starts from the same settings each time
+    struct stat st;
     if (stat(CONFIG "/CorsixTH/config.txt", &st) == 0) return;
+#endif
     FILE *f = fopen(CONFIG "/CorsixTH/config.txt", "w");
     if (!f) return;
     fputs("-- Settings for the Tanmatsu; CorsixTH adds the rest.\n"
@@ -100,7 +108,11 @@ static void make_config(void) {
           "play_intro = false\n"
           "movies = false\n"
           "check_for_updates = false\n"
-          "audio_frequency = 22050\n",
+          "audio_frequency = 22050\n"
+#ifdef TH_AUTOTEST
+          "autosave_frequency = 3\n"  // each game day
+#endif
+          ,
           f);
     fclose(f);
 }
@@ -141,8 +153,20 @@ static char interpreter[96];  // "--interpreter=" and the CorsixTH.lua that main
 
 static void game_task(void *arg) {
     (void)arg;
-    char *argv[] = {"corsix-th", interpreter, NULL};
-    int   code   = corsixth_run(2, argv);
+    char *argv[] = {"corsix-th", interpreter, NULL, NULL};
+    int   argc   = 2;
+#ifdef TH_AUTOTEST
+    struct stat st;
+    if (stat(AUTOTEST_SAVE, &st) == 0) {
+        argv[argc++]         = "--load=test.sav";
+        platform_autotest_ms = 360000;
+    } else if (stat(AUTOTEST_AUTOSAVES, &st) == 0) {
+        argv[argc++]         = "--continue=newest";
+        platform_autotest_ms = 90000;
+    }
+    ESP_LOGI(TAG, "autotest: %s", argc > 2 ? argv[2] : "level 1");
+#endif
+    int code = corsixth_run(argc, argv);
     ESP_LOGI(TAG, "CorsixTH exits (%d): back to the launcher", code);
     tpk_sdlog_stop();
     bsp_device_restart_to_launcher();
