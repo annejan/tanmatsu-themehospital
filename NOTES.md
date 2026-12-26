@@ -54,8 +54,19 @@
   that night) made into the trimmed set with badgelink: the 48 files deleted, the new ui.lua and metadata.json
   uploaded. Autotest debug build (unattended): "CorsixTH's files: /sd/apps/.../CorsixTH.lua", loaded the newest
   test autosave, 14.8-21.2 fps with music and a save each game day, free PSRAM 8.4-8.8 MB, left by itself
-  ("CorsixTH exits (0)"), no error line. The human saw it: "I'm seeing a ospital". Not run yet: a start at
+  ("CorsixTH exits (0)"), no error line. The human, about a hospital they saw at that time: "I'm seeing a ospital", "no I moved
+  the mouse .. it worked" (binary: the autotest build, by the session's timing). Not run yet: a start at
   1280x960 on the badge (binary ready), a start of the release binary on the trimmed set.
+- Store: https://github.com/Nicolai-Electronics/app-repository/pull/369 (branch update-themehospital-0.1.0-r2 on
+  annejan/app-repository; verify_metadata and license/cla pass).
+- `badgelink_mode` was refused in that session (permission system) after the autotest run, so the badge stayed
+  in the launcher in debug mode with the autotest build in AppFS until another session's slot ended in
+  BadgeLink mode. Then: the v0.1.0 release binary back in AppFS (revision 2, CRC checked), not started.
+- Left on the badge: /sd/apps/com.annejan.themehospital as the store would install revision 2 (354 files under
+  CorsixTH counted, ui.lua and metadata.json compared with the host's; no LICENSE there, as before), the
+  release binary in AppFS and on the card. Still open: a start of the release binary on this set by a person,
+  and a start at 1280x960 on the badge (scratch build with that size in the autotest settings; host only so
+  far).
 - AppFS for the test: Cannon Fodder deleted (the human: "just remove anything that is also on SD"; it starts from
   its card copy).
 
