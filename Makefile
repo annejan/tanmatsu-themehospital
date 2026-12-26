@@ -14,7 +14,7 @@ DEVICE ?= tanmatsu
 # Application metadata
 APP_SLUG ?= com.annejan.themehospital
 APP_TITLE ?= Theme Hospital
-APP_REVISION ?= 1
+APP_REVISION ?= 2
 APP_DIR ?= /int/apps/$(APP_SLUG)
 
 # Build parameters
@@ -96,7 +96,7 @@ APP_EXECUTABLE ?= themehospital.bin
 
 # CorsixTH's own files in the app's folder on the SD card, where the launcher
 # puts them in an install from the app repository (tools/bundle.py). About
-# 400 files and 16 MB. "fs mkdir" on a folder that exists makes badgelink
+# 350 files and 9 MB. "fs mkdir" on a folder that exists makes badgelink
 # wait for a time-out: look first.
 .PHONY: install-bundle
 install-bundle: tpk-check-slug

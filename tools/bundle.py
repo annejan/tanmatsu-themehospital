@@ -27,6 +27,25 @@ CORSIXTH = os.path.join(ROOT, "components/corsixth/CorsixTH/CorsixTH")
 METADATA = os.path.join(ROOT, "metadata/metadata.json")
 PARTS = ["CorsixTH.lua", "Lua", "Bitmap", "Campaigns", "Levels", "Graphics"]
 
+# Files of those parts that the game never opens on the badge: they stay out
+# of the package (NOTES.md, "Asset trim"). Whole-name patterns.
+SKIP = [
+    # The sources of the sprite sheets and pictures: the game reads only the
+    # .dat, .tab, .pal and .pl8 files made from them.
+    r"Bitmap/.*\.bmp",
+    # The tools that make those files, and their notes.
+    r"Bitmap/.*\.spec",
+    r"Bitmap/.*\.lua",
+    r"Bitmap/readme\.txt",
+    # The font for the first messages is compiled into the binary
+    # (Src/bootstrap.cpp); only its palette is read from the card.
+    r"Bitmap/bootstrap_font\.(dat|tab)",
+    # Menu backgrounds for a picture of 720 lines or more; the badge draws 480.
+    # Lua/ui.lua takes mainmenu480 when one of these is not there. Their
+    # palettes stay: Lua/graphics.lua loads all three by name.
+    r"Bitmap/mainmenu(720|1080)\.dat",
+]
+
 
 def files():
     out = []
@@ -38,7 +57,7 @@ def files():
         for dirpath, _, names in os.walk(path):
             for n in names:
                 out.append(os.path.relpath(os.path.join(dirpath, n), CORSIXTH))
-    return sorted(out)
+    return sorted(n for n in out if not any(re.fullmatch(p, n) for p in SKIP))
 
 
 def source_name(name):

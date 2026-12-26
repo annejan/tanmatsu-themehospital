@@ -5,6 +5,8 @@ Bullfrog's 1997 hospital game on the Tanmatsu badge. It uses
 the fork [sebastius/CorsixTH](https://github.com/sebastius/CorsixTH/tree/why2025) (branch `why2025`). The
 fork adds a software renderer (RGB565, no SDL renderer or OpenGL), reads sounds from the card when they are
 needed, and lets the platform draw the cursor.
+The submodule is [annejan/CorsixTH](https://github.com/annejan/CorsixTH/tree/tanmatsu-menu-background): that branch
+with one change more, a main menu that takes the 640x480 background when a larger one is not installed.
 
 This port starts from Sebastian's
 [why-th](https://github.com/sebastius/why2025-tanmatsu/tree/main/apps/why-th) for the WHY2025 badge. It adds
@@ -54,12 +56,14 @@ key.
 git submodule update --init
 make build DEVICE=tanmatsu
 make install DEVICE=tanmatsu    # badgelink AppFS upload
-make install-bundle             # CorsixTH's files to /sd/apps/com.annejan.themehospital/CorsixTH (about 16 MB)
+make install-bundle             # CorsixTH's files to /sd/apps/com.annejan.themehospital/CorsixTH (about 9 MB)
 make run DEVICE=tanmatsu
 ```
 
 `python3 tools/bundle.py` writes CorsixTH's files as `assets` into `metadata/metadata.json`;
 `python3 tools/bundle.py <app folder>` also copies them into a checkout of the app repository.
+It leaves out what the game never opens on the badge: the sources of the pictures, the tools that make them
+and the menu backgrounds for 720 and 1080 lines (`SKIP` in the script).
 
 ESP-IDF v6.0.2. `host/` builds the same code as a PC program for tests without the badge (see the comments
 in `host/CMakeLists.txt`).

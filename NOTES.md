@@ -22,6 +22,43 @@
 - Merged by sebastius: CorsixTH #1 and #2, why2025-tanmatsu #1 and #2. The submodule points at
   sebastius/CorsixTH why2025 again (e3ce36c: the same tree as our 0788d71).
 
+## Asset trim (2026-12-26, the human: "why are we installing 1080 and 720 assets", "let's go PR time")
+- The package had 402 files, 15689857 bytes. tools/bundle.py now leaves 48 of them out (`SKIP`): 354 files,
+  9252515 bytes. All 48 are in `Bitmap/`, 6437735 bytes:
+  - 34 `.bmp`, 3412112 bytes: the sources of the `.dat` files (mainmenu1080, 720 and 480, the sprites of aux_ui
+    and tree_ctrl, bootstrap_font). No code opens a `.bmp`.
+  - `mainmenu1080.dat` and `mainmenu720.dat`, 2995200 bytes. Their `.pal` files stay: Lua/graphics.lua:132-134
+    loads all three by name.
+  - `bootstrap_font.dat` and `.tab`, 6318 bytes: that font is compiled into the binary (Src/bootstrap.cpp,
+    TH.GetBuiltinFont); only `bootstrap_font.pal` is read.
+  - The tools: 6 `.lua`, 3 `.spec`, `readme.txt`, 24105 bytes.
+- The two large menu pictures can be asked for on the badge: Settings, Resolution offers 1280x960 and more, the
+  platform takes any size, and config.txt keeps it, so the next start loads mainmenu720.dat (loadRaw asserts on
+  the file). So the fork got a fallback (the human: "yes plz"): annejan/CorsixTH `tanmatsu-menu-background`
+  (ba0c15b4, Lua/ui.lua): a picture that is not there is not selected, the 640x480 one is drawn scaled. The
+  submodule points there until https://github.com/sebastius/CorsixTH/pull/3 is merged. ui.lua is an asset: the
+  binary is still v0.1.0's.
+- Proof, host build (host/, demo data, strace of every open): start, main menu, campaign into the level, load
+  window, map editor, settings, another language, 1280x960 by start and by the settings. Full tree at 640x480:
+  none of the 48 files is opened. Trimmed tree: the only missing file asked for is mainmenu720.dat, by the new
+  check, at 1280x960. And grep: the 48 names appear in no Lua or C++ source but comments of Src/bootstrap.cpp.
+  The Bitmap folder is never listed, only opened by name.
+- Kept, not proven unused: all 24 languages, Levels and Campaigns (the menus list them), Graphics/
+  file_mapping.txt (read with use_new_graphics), Lua/debug_script.lua, the map editor.
+- Version 0.1.0 stays, revision 2 (metadata and Makefile): the binary is the v0.1.0 release asset, byte for
+  byte. The store shows an update by the version text, so installed copies are not asked to load 9 MB again;
+  they keep the old ui.lua and the old pictures, which fit each other.
+- The host program can crash (segmentation fault) some seconds after a change of resolution in the settings,
+  with the full tree too: not looked into.
+- Badge (2026-12-26): the store install on the card (/sd/apps/com.annejan.themehospital, installed by the human
+  that night) made into the trimmed set with badgelink: the 48 files deleted, the new ui.lua and metadata.json
+  uploaded. Autotest debug build (unattended): "CorsixTH's files: /sd/apps/.../CorsixTH.lua", loaded the newest
+  test autosave, 14.8-21.2 fps with music and a save each game day, free PSRAM 8.4-8.8 MB, left by itself
+  ("CorsixTH exits (0)"), no error line. The human saw it: "I'm seeing a ospital". Not run yet: a start at
+  1280x960 on the badge (binary ready), a start of the release binary on the trimmed set.
+- AppFS for the test: Cannon Fodder deleted (the human: "just remove anything that is also on SD"; it starts from
+  its card copy).
+
 ## The human's answers (2026-12-15, "yes plz on all of it")
 - Repository pushed: https://github.com/annejan/tanmatsu-themehospital (public; CI passes on main).
 - annejan/CorsixTH tanmatsu-speed pushed: https://github.com/sebastius/CorsixTH/pull/2 (on top of #1).
